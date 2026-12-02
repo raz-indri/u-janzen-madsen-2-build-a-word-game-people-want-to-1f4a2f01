@@ -1,0 +1,175 @@
+/* THREADWORDS — warm thread colours on a dark loom. Big letters, high
+   contrast, readable at a glance when the screenshots are shrunk. */
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: #171923;
+  color: #f1f2f6;
+  font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  min-height: 100vh;
+}
+button { font-family: inherit; cursor: pointer; }
+button:disabled { opacity: 0.45; cursor: default; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.hidden { display: none !important; }
+
+/* ---- top bar ---- */
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 22px; background: #1e2130; border-bottom: 2px solid #2d3049;
+}
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-mark { font-size: 34px; }
+.brand h1 { margin: 0; font-size: 30px; letter-spacing: 3px; color: #ffb020; }
+.tagline { margin: 0; font-size: 13px; color: #aab0c6; letter-spacing: 1px; }
+.top-controls { display: flex; gap: 8px; }
+.top-controls button {
+  background: #2d3049; color: #f1f2f6; border: 1px solid #454a6b;
+  border-radius: 8px; padding: 8px 14px; font-size: 14px; font-weight: 600;
+}
+.top-controls button:hover { background: #3a3e5c; }
+
+/* ---- layout ---- */
+.layout {
+  display: flex; gap: 22px; justify-content: center;
+  padding: 12px 22px 8px; max-width: 1240px; margin: 0 auto;
+}
+.board-col { flex: 0 0 auto; }
+.side-col { flex: 0 0 360px; display: flex; flex-direction: column; gap: 12px; }
+
+/* ---- board ---- */
+#board-wrap { position: relative; width: 458px; height: 458px; }
+#board {
+  display: grid; grid-template-columns: repeat(6, 68px); grid-template-rows: repeat(6, 68px);
+  gap: 10px; width: 458px; height: 458px; padding: 1px;
+}
+#threads { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.cell {
+  width: 68px; height: 68px; border-radius: 13px;
+  background: #262a3d; color: #ffffff; border: 2px solid #3d4160;
+  font-size: 30px; font-weight: 800; line-height: 1; padding: 0;
+  transition: transform 0.08s ease, background 0.12s ease, border-color 0.12s ease;
+}
+.cell:hover { background: #313653; }
+.cell.selected {
+  background: #ffb020; color: #231a00; border-color: #ffd34d;
+  transform: scale(1.07); box-shadow: 0 0 0 3px #ffd34d66;
+}
+.cell.last-picked { outline: 3px solid #ffffff; outline-offset: -3px; }
+.cell.threaded { border-color: #6b7194; }
+.cell.golden-cell {
+  background: #4a3803; border-color: #ffd34d; color: #ffd34d;
+}
+.cell.golden-cell.selected { background: #ffd34d; color: #231a00; }
+#board-wrap.shake { animation: shake 0.35s ease; }
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-9px); } 40% { transform: translateX(8px); }
+  60% { transform: translateX(-6px); } 80% { transform: translateX(4px); }
+}
+
+/* ---- word bar + toast ---- */
+.wordbar { display: flex; gap: 10px; margin-top: 14px; align-items: stretch; }
+.current-word {
+  flex: 1; min-height: 52px; display: flex; align-items: center; justify-content: center;
+  background: #232636; border: 2px solid #454a6b; border-radius: 10px;
+  font-size: 30px; font-weight: 800; letter-spacing: 6px; color: #ffd34d;
+}
+.current-word.empty { color: #6b7194; letter-spacing: 2px; font-size: 22px; }
+.primary {
+  background: #ffb020; color: #231a00; border: none; border-radius: 10px;
+  font-size: 17px; font-weight: 800; padding: 0 22px; letter-spacing: 1px;
+}
+.primary:hover { background: #ffc44d; }
+.primary.big { padding: 14px 30px; font-size: 19px; }
+#clear-btn {
+  background: #2d3049; color: #f1f2f6; border: 1px solid #454a6b;
+  border-radius: 10px; font-size: 15px; font-weight: 700; padding: 0 18px;
+}
+.toast {
+  min-height: 30px; margin: 10px 0 0; font-size: 17px; text-align: center;
+  opacity: 0; transition: opacity 0.15s ease;
+}
+.toast.show { opacity: 1; }
+.toast.good { color: #4ade80; }
+.toast.gold { color: #ffd34d; }
+.toast.error { color: #fb7185; }
+.toast-detail { font-size: 14px; color: #aab0c6; }
+
+/* ---- side cards ---- */
+.card {
+  background: #232636; border: 1px solid #333752; border-radius: 12px;
+  padding: 11px 16px;
+}
+.label { font-size: 12px; font-weight: 700; letter-spacing: 2px; color: #aab0c6; }
+.score-row { display: flex; justify-content: space-between; align-items: flex-end; }
+.score-num { font-size: 46px; font-weight: 800; line-height: 1; color: #ffffff; }
+.target-box { text-align: right; }
+.target-num { font-size: 24px; font-weight: 800; color: #ffb020; }
+.meter {
+  height: 12px; background: #171923; border-radius: 6px; margin-top: 10px;
+  overflow: hidden;
+}
+.meter-fill { height: 100%; border-radius: 6px; transition: width 0.25s ease; }
+.score-fill { background: linear-gradient(90deg, #ffb020, #ffd34d); width: 0%; }
+.timer-row { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+.timer-meter { flex: 1; margin-top: 0; }
+.time-fill { background: #2dd4bf; width: 100%; }
+.time-fill.urgent { background: #fb7185; }
+#time-num { font-size: 18px; min-width: 46px; text-align: right; }
+.golden-card { border-color: #6b5518; background: #2a2410; }
+.golden-row { display: flex; align-items: center; gap: 14px; margin-top: 8px; }
+.golden-letter {
+  flex: 0 0 auto; width: 52px; height: 52px; display: flex; align-items: center; justify-content: center;
+  background: #ffd34d; color: #231a00; border-radius: 12px;
+  font-size: 32px; font-weight: 800;
+}
+.golden-note { font-size: 14px; color: #e8d9a0; line-height: 1.35; }
+.knot-row { margin-top: 10px; font-size: 15px; color: #f1f2f6; }
+.found-list { list-style: none; margin: 8px 0 0; padding: 0; min-height: 108px; }
+.found-list li {
+  display: flex; gap: 8px; align-items: baseline;
+  padding: 5px 0; border-bottom: 1px solid #2d3049; font-size: 17px;
+}
+.found-list li span { font-weight: 700; letter-spacing: 2px; }
+.found-list li i { font-style: normal; color: #ffd34d; font-size: 14px; }
+.found-list li b { margin-left: auto; color: #4ade80; }
+.found-empty { color: #6b7194; font-size: 15px; border: none !important; }
+.twist-card { background: #1d2b2b; border-color: #1f4d4a; }
+.twist-card p { margin: 8px 0 0; font-size: 15px; line-height: 1.5; color: #d7e8e6; }
+.twist-card b { color: #2dd4bf; }
+
+/* ---- overlays ---- */
+.overlay {
+  position: fixed; inset: 0; z-index: 10;
+  background: rgba(12, 13, 22, 0.88);
+  display: flex; align-items: center; justify-content: center; padding: 20px;
+}
+.panel {
+  background: #232636; border: 2px solid #454a6b; border-radius: 18px;
+  padding: 28px 34px; max-width: 640px; width: 100%; text-align: center;
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.55);
+}
+.start-panel h2, .help-panel h2 { margin: 4px 0 0; font-size: 44px; letter-spacing: 4px; color: #ffb020; }
+.start-mark { font-size: 44px; }
+.start-tag { margin: 2px 0 16px; font-size: 18px; color: #aab0c6; }
+.howto, .help-panel ol { text-align: left; }
+.howto h3 { margin: 0 0 8px; font-size: 15px; letter-spacing: 2px; color: #2dd4bf; }
+.howto ol, .help-panel ol { margin: 0; padding-left: 22px; font-size: 16px; line-height: 1.55; }
+.howto li, .help-panel li { margin-bottom: 7px; }
+.howto b, .help-panel b { color: #ffd34d; }
+.controls-line { font-size: 14px; color: #aab0c6; margin: 12px 0 0; line-height: 1.5; }
+.start-panel .primary.big { margin-top: 18px; }
+.start-foot { margin: 12px 0 0; font-size: 13px; color: #6b7194; }
+.end-panel h2 { margin: 0; font-size: 38px; color: #4ade80; }
+.end-note { font-size: 17px; color: #d7d9e8; margin: 8px 0 18px; }
+.end-score-row { display: flex; justify-content: center; gap: 60px; }
+.end-score { font-size: 56px; font-weight: 800; line-height: 1; color: #ffb020; }
+.stats {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px 24px;
+  margin: 20px 0; text-align: left;
+}
+.stats div { background: #1a1d2b; border-radius: 10px; padding: 10px 14px; }
+.stats dt { font-size: 12px; letter-spacing: 1.5px; color: #aab0c6; text-transform: uppercase; }
+.stats dd { margin: 2px 0 0; font-size: 20px; font-weight: 700; }
+.help-panel .primary.big { margin-top: 16px; }

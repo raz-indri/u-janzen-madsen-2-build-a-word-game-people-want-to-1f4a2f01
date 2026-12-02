@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>THREADWORDS — Weave words. Knot combos.</title>
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">🧵</span>
+    <div>
+      <h1>THREADWORDS</h1>
+      <p class="tagline">Weave words. Knot combos.</p>
+    </div>
+  </div>
+  <div class="top-controls">
+    <button id="sound-btn" type="button" aria-pressed="false">🔊 Sound on</button>
+    <button id="help-btn" type="button">❓ How to play</button>
+    <button id="restart-btn" type="button">↻ Restart</button>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="board-col" aria-label="Letter board">
+    <div id="board-wrap">
+      <div id="board" role="grid" aria-label="6 by 6 letter grid"></div>
+      <svg id="threads" aria-hidden="true"></svg>
+    </div>
+    <div class="wordbar">
+      <div id="current-word" class="current-word empty" aria-live="polite">—</div>
+      <button id="submit-btn" type="button" class="primary">SUBMIT ↵</button>
+      <button id="clear-btn" type="button">CLEAR ⎋</button>
+    </div>
+    <p id="toast" class="toast" role="status"></p>
+  </section>
+
+  <aside class="side-col" aria-label="Score and words">
+    <div class="card score-card">
+      <div class="score-row">
+        <div>
+          <div class="label">SCORE</div>
+          <div id="score-num" class="score-num">0</div>
+        </div>
+        <div class="target-box">
+          <div class="label">TARGET</div>
+          <div class="target-num"><span id="target-num">150</span> pts</div>
+        </div>
+      </div>
+      <div class="meter"><div id="score-fill" class="meter-fill score-fill"></div></div>
+      <div class="timer-row">
+        <span class="label">TIME</span>
+        <div class="meter timer-meter"><div id="time-fill" class="meter-fill time-fill"></div></div>
+        <b id="time-num">120s</b>
+      </div>
+    </div>
+
+    <div class="card golden-card">
+      <div class="label">✦ GOLDEN LETTER — words with it score ×2</div>
+      <div class="golden-row">
+        <span id="golden-letter" class="golden-letter">E</span>
+        <span class="golden-note">Any word holding this letter doubles its points.</span>
+      </div>
+      <div class="knot-row">⚓ Knots tied: <b id="knot-num">0</b> &nbsp;·&nbsp; Words found: <b id="word-count">0</b></div>
+    </div>
+
+    <div class="card">
+      <div class="label">🧵 THREADS — your words</div>
+      <ul id="found-list" class="found-list"></ul>
+    </div>
+
+    <div class="card twist-card">
+      <div class="label">THE TWIST</div>
+      <p>Every word you play leaves a <b>coloured thread</b> on the board.
+      Cross an old thread and you tie a <b>KNOT</b> — each knot doubles that word.
+      Stack knots, hunt the golden letter, beat <b>150</b> before the clock runs out.</p>
+    </div>
+  </aside>
+</main>
+
+<div id="start-screen" class="overlay">
+  <div class="panel start-panel">
+    <div class="start-mark" aria-hidden="true">🧵</div>
+    <h2>THREADWORDS</h2>
+    <p class="start-tag">Weave words. Knot combos.</p>
+    <div class="howto">
+      <h3>HOW TO PLAY</h3>
+      <ol>
+        <li><b>Trace letters</b> — drag across touching letters (diagonals count) or click them one by one. Words are 3–8 letters.</li>
+        <li><b>Submit</b> — press <b>Enter</b> or SUBMIT. A real word stays on the board as a <b>coloured thread</b>.</li>
+        <li><b>Tie knots</b> — cross a thread that is already there and you tie a <b>KNOT</b>: each knot <b>doubles</b> that word's points.</li>
+        <li><b>Golden letter</b> — any word holding the golden letter scores <b>×2</b>. Stack knots + golden for huge words.</li>
+        <li><b>Win</b> — reach <b>150 points in 120 seconds</b>. Longer words pay more; rare letters pay more.</li>
+      </ol>
+      <p class="controls-line"><b>Controls:</b> drag / click letters · <b>Enter</b> submit · <b>Esc</b> clear · <b>Backspace</b> undo a letter · <b>M</b> mute · <b>R</b> restart · <b>?</b> help</p>
+    </div>
+    <button id="start-btn" type="button" class="primary big">▶ START WEAVING</button>
+    <p class="start-foot">120 seconds · target 150 points · one golden letter per round</p>
+  </div>
+</div>
+
+<div id="end-screen" class="overlay hidden">
+  <div class="panel end-panel">
+    <h2 id="end-title">🎉 TARGET SMASHED!</h2>
+    <p id="end-note" class="end-note"></p>
+    <div class="end-score-row">
+      <div><div class="label">SCORE</div><div id="end-score" class="end-score">0</div></div>
+      <div><div class="label">TARGET</div><div id="end-target" class="end-score">150</div></div>
+    </div>
+    <dl class="stats">
+      <div><dt>Words woven</dt><dd id="end-words">0</dd></div>
+      <div><dt>Best word</dt><dd><span id="end-best">—</span> <span id="end-best-points"></span></dd></div>
+      <div><dt>Knots tied</dt><dd id="end-knots">0</dd></div>
+      <div><dt>Accuracy</dt><dd id="end-accuracy">100%</dd></div>
+    </dl>
+    <button id="play-again-btn" type="button" class="primary big">↻ PLAY AGAIN</button>
+  </div>
+</div>
+
+<div id="help-panel" class="overlay hidden">
+  <div class="panel help-panel">
+    <h2>HOW TO PLAY</h2>
+    <ol>
+      <li><b>Trace letters</b> — drag across touching letters (diagonals count) or click them one by one. Words are 3–8 letters.</li>
+      <li><b>Submit</b> — press <b>Enter</b> or SUBMIT. A real word stays on the board as a <b>coloured thread</b>.</li>
+      <li><b>Tie knots</b> — cross a thread that is already there and you tie a <b>KNOT</b>: each knot <b>doubles</b> that word's points.</li>
+      <li><b>Golden letter</b> — any word holding the golden letter scores <b>×2</b>.</li>
+      <li><b>Win</b> — reach <b>150 points in 120 seconds</b>.</li>
+    </ol>
+    <p class="controls-line"><b>Controls:</b> drag / click letters · <b>Enter</b> submit · <b>Esc</b> clear · <b>Backspace</b> undo · <b>M</b> mute · <b>R</b> restart</p>
+    <button id="help-close-btn" type="button" class="primary big">GOT IT — BACK TO THE BOARD</button>
+  </div>
+</div>
+
+<p id="status" role="status" aria-live="polite" class="sr-only"></p>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
